@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spinzo — Admin Panel</title>
+  <style>
+    :root {
+      --bg-dark: #0d0118;
+      --purple-deep: #2b0b4a;
+      --purple-mid: #4a1a7a;
+      --purple-light: #7c3aed;
+      --gold: #ffd700;
+      --gold-dark: #e6a800;
+      --green: #22c55e;
+      --red: #ef4444;
+      --pink: #ff4d8d;
+      --white: #ffffff;
+      --text-light: #e0d4f5;
+      --text-dim: #b8a9cc;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --radius: 18px;
+      --font: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font);
+      background: radial-gradient(ellipse at 50% 0%, #3b1566 0%, #150429 65%, #0a0112 100%);
+      color: var(--white);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    a { color: var(--gold); text-decoration: none; }
+
+    /* ===== LOGIN GATE ===== */
+    #adminLoginGate {
+      max-width: 420px;
+      margin: 10vh auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .admin-logo {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffd700, #ff4d8d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .admin-sub {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    .field {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.35);
+      color: var(--white);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--gold); }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #1a042e;
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+    }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-purple { background: #6d28d9; color: #fff; }
+    .btn-outline {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--card-border);
+      color: var(--white);
+    }
+
+    /* ===== DASHBOARD ===== */
+    #adminDashboard { display: none; max-width: 1180px; margin: 0 auto; }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 70px; height: 70px;
+      background: radial-gradient(circle, rgba(255,215,0,0.2), transparent 70%);
+    }
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--white);
+    }
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-light);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #1a042e;
+      border-color: var(--gold);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Filter row */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text-light);
+      padding: 6px 12px;
+      border-radius: 50px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--gold);
+      color: #1a042e;
+      border-color: var(--gold);
+    }
+
+    .search-input {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.35);
+      color: var(--white);
+      font-size: 0.85rem;
+      outline: none;
+      min-width: 220px;
+    }
+    .search-input:focus { border-color: var(--gold); }
+
+    /* Request & User Cards */
+    .list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 240px;
+    }
+    .item-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .item-meta strong { color: var(--text-light); }
+
+    .pill {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 50px;
+      text-transform: uppercase;
+    }
+    .pill-pending { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #facc15; }
+    .pill-approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #4ade80; }
+    .pill-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #f87171; }
+    .pill-method { background: rgba(124, 58, 237, 0.3); color: #d8b4fe; border: 1px solid #a855f7; }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .redeem-code-badge {
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px dashed var(--gold);
+      color: var(--gold);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-dim);
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px dashed var(--card-border);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 16px; right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #2b0b4a;
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== ADMIN LOGIN GATE ===== -->
+  <div id="adminLoginGate">
+    <div class="admin-logo">Spinzo Admin</div>
+    <div class="admin-sub">Restricted Control Panel</div>
+
+    <div class="field">
+      <label>Admin Email</label>
+      <input type="email" id="adminEmailInput" placeholder="admin@spinzo.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="adminPasswordInput" placeholder="••••••••">
+    </div>
+    <div class="field">
+      <label>Admin Security PIN</label>
+      <input type="password" id="adminPinInput" placeholder="Enter Admin PIN">
+    </div>
+
+    <button type="button" class="btn btn-gold" id="adminLoginBtn">🔓 Unlock Admin Panel</button>
+
+    <div style="margin-top:16px; font-size:0.78rem; color:var(--text-dim);">
+      <a href="index.html">← Back to Spinzo User App</a>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN DASHBOARD ===== -->
+  <div id="adminDashboard">
+    <!-- Top Header -->
+    <div class="top-header">
+      <div class="header-left">
+        <div class="header-title">⚡ Spinzo Admin Panel</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" id="refreshDataBtn">🔄 Refresh</button>
+        <a class="btn btn-purple" href="index.html">📱 Open Spinzo App</a>
+        <button class="btn btn-red" id="adminLogoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="statTotalUsers">0</div>
+        <div class="stat-sub" id="statTotalPoints">0 pts in circulation</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Withdrawals</div>
+        <div class="stat-value" id="statPendingCount">0</div>
+        <div class="stat-sub" id="statPendingInr">₹0 pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Approved / Paid</div>
+        <div class="stat-value" id="statApprovedCount">0</div>
+        <div class="stat-sub" id="statApprovedInr">₹0 paid out</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rejected (Refunded)</div>
+        <div class="stat-value" id="statRejectedCount">0</div>
+        <div class="stat-sub">Points refunded to users</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="withdrawalsTab">💸 Withdrawal Requests</button>
+      <button class="tab-btn" data-tab="usersTab">👥 Users Management</button>
+      <button class="tab-btn" data-tab="referralsTab">🎁 Referral Codes</button>
+    </div>
+
+    <!-- ===== WITHDRAWALS TAB ===== -->
+    <div class="tab-panel active" id="withdrawalsTab">
+      <div class="filter-bar">
+        <div class="filter-chips" id="withdrawFilterChips">
+          <button class="filter-chip active" data-filter="all">All</button>
+          <button class="filter-chip" data-filter="pending">Pending</button>
+          <button class="filter-chip" data-filter="approved">Approved</button>
+          <button class="filter-chip" data-filter="rejected">Rejected</button>
+        </div>
+        <input type="text" class="search-input" id="withdrawSearchInput" placeholder="Search email, UPI, method, UID...">
+      </div>
+      <div class="list-container" id="withdrawalsList">
+        <div class="empty-state">Loading withdrawal requests...</div>
+      </div>
+    </div>
+
+    <!-- ===== USERS TAB ===== -->
+    <div class="tab-panel" id="usersTab">
+      <div class="filter-bar">
+        <div></div>
+        <input type="text" class="search-input" id="userSearchInput" placeholder="Search name, email, UID, referral code...">
+      </div>
+      <div class="list-container" id="usersList">
+        <div class="empty-state">Loading users...</div>
+      </div>
+    </div>
+
+    <!-- ===== REFERRALS TAB ===== -->
+    <div class="tab-panel" id="referralsTab">
+      <div class="list-container" id="referralsList">
+        <div class="empty-state">Loading referral codes...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FIREBASE SDK ===== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc,
+      serverTimestamp, runTransaction, increment
+    } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    // ================================================================
+    // 1. FIREBASE CONFIG (SAME AS USER APP)
+    // ================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6yJfOdnrahLQUsddH0mLCGUVE6e6fiHs",
+      authDomain: "spinzo-cbd5f.firebaseapp.com",
+      projectId: "spinzo-cbd5f",
+      storageBucket: "spinzo-cbd5f.firebasestorage.app",
+      messagingSenderId: "968059446935",
+      appId: "1:968059446935:web:9ddceb607c8df51f7e2bd2",
+      measurementId: "G-76XR9BJ6XE"
+    };
+
+    // Admin Security Settings
+    const ADMIN_PIN = "spinzo2026"; // Change this secret PIN
+    const ADMIN_EMAILS = ["admin@spinzo.com"]; // Add your Firebase Auth admin emails here (or keep [] to allow any email + PIN)
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // ================================================================
+    // 2. DOM ELEMENTS
+    // ================================================================
+    const adminLoginGate = document.getElementById('adminLoginGate');
+    const adminDashboard = document.getElementById('adminDashboard');
+    const adminEmailInput = document.getElementById('adminEmailInput');
+    const adminPasswordInput = document.getElementById('adminPasswordInput');
+    const adminPinInput = document.getElementById('adminPinInput');
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+    const refreshDataBtn = document.getElementById('refreshDataBtn');
+    const toastContainer = document.getElementById('toastContainer');
+
+    const statTotalUsers = document.getElementById('statTotalUsers');
+    const statTotalPoints = document.getElementById('statTotalPoints');
+    const statPendingCount = document.getElementById('statPendingCount');
+    const statPendingInr = document.getElementById('statPendingInr');
+    const statApprovedCount = document.getElementById('statApprovedCount');
+    const statApprovedInr = document.getElementById('statApprovedInr');
+    const statRejectedCount = document.getElementById('statRejectedCount');
+
+    const withdrawalsList = document.getElementById('withdrawalsList');
+    const usersList = document.getElementById('usersList');
+    const referralsList = document.getElementById('referralsList');
+    const withdrawFilterChips = document.getElementById('withdrawFilterChips');
+    const withdrawSearchInput = document.getElementById('withdrawSearchInput');
+    const userSearchInput = document.getElementById('userSearchInput');
+
+    // ================================================================
+    // 3. STATE
+    // ================================================================
+    let allWithdrawals = [];
+    let allUsers = [];
+    let allReferrals = [];
+    let userMap = {};
+    let withdrawFilter = 'all';
+    let withdrawSearch = '';
+    let userSearch = '';
+    let adminUnlocked = false;
+
+    // ================================================================
+    // 4. UTILITIES
+    // ================================================================
+    function showToast(msg, duration = 3000) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      toastContainer.appendChild(el);
+      setTimeout(() => el.remove(), duration);
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '—';
+      try {
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        return d.toLocaleString();
+      } catch {
+        return '—';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ================================================================
+    // 5. ADMIN LOGIN
+    // ================================================================
+    adminLoginBtn.addEventListener('click', async () => {
+      const email = adminEmailInput.value.trim().toLowerCase();
+      const password = adminPasswordInput.value;
+      const pin = adminPinInput.value.trim();
+
+      if (!email || !password || !pin) {
+        return showToast("⚠️ Enter Admin Email, Password, and Security PIN.");
+      }
+
+      if (pin !== ADMIN_PIN) {
+        return showToast("❌ Invalid Admin Security PIN.");
+      }
+
+      if (ADMIN_EMAILS.length > 0 && !ADMIN_EMAILS.includes(email)) {
+        return showToast("❌ This email is not in ADMIN_EMAILS list.");
+      }
+
+      adminLoginBtn.disabled = true;
+      adminLoginBtn.textContent = "Authenticating...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        adminUnlocked = true;
+        showToast("✅ Admin authenticated!");
+      } catch (err) {
+        console.error("Admin Auth Error:", err);
+        showToast(`❌ Login failed: ${err.message}`);
+      } finally {
+        adminLoginBtn.disabled = false;
+        adminLoginBtn.textContent = "🔓 Unlock Admin Panel";
+      }
+    });
+
+    adminLogoutBtn.addEventListener('click', async () => {
+      adminUnlocked = false;
+      await signOut(auth);
+      adminDashboard.style.display = 'none';
+      adminLoginGate.style.display = 'block';
+      showToast("👋 Admin logged out.");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && adminUnlocked) {
+        adminLoginGate.style.display = 'none';
+        adminDashboard.style.display = 'block';
+        loadAllData();
+      } else if (!user) {
+        adminLoginGate.style.display = 'block';
+        adminDashboard.style.display = 'none';
+      }
+    });
+
+    // ================================================================
+    // 6. DATA LOADING
+    // ================================================================
+    async function loadAllData() {
+      try {
+        await Promise.all([loadUsers(), loadWithdrawals(), loadReferrals()]);
+        computeStats();
+        renderWithdrawals();
+        renderUsers();
+        renderReferrals();
+      } catch (err) {
+        console.error("Data Load Error:", err);
+        showToast("⚠️ Failed to load data. Check Firestore rules.");
+      }
+    }
+
+    refreshDataBtn.addEventListener('click', () => {
+      showToast("🔄 Refreshing data...");
+      loadAllData();
+    });
+
+    async function loadUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      allUsers = [];
+      userMap = {};
+      snap.forEach((d) => {
+        const data = d.data();
+        const item = { id: d.id, ...data };
+        allUsers.push(item);
+        userMap[d.id] = item;
+      });
+    }
+
+    async function loadWithdrawals() {
+      const snap = await getDocs(collection(db, "withdrawalRequests"));
+      allWithdrawals = [];
+      snap.forEach((d) => {
+        allWithdrawals.push({ id: d.id, ...d.data() });
+      });
+      // Sort newest first
+      allWithdrawals.sort((a, b) => {
+        const ta = a.requestedAt?.toMillis ? a.requestedAt.toMillis() : 0;
+        const tb = b.requestedAt?.toMillis ? b.requestedAt.toMillis() : 0;
+        return tb - ta;
+      });
+    }
+
+    async function loadReferrals() {
+      const snap = await getDocs(collection(db, "referralCodes"));
+      allReferrals = [];
+      snap.forEach((d) => {
+        allReferrals.push({ code: d.id, ...d.data() });
+      });
+    }
+
+    // ================================================================
+    // 7. STATS
+    // ================================================================
+    function computeStats() {
+      statTotalUsers.textContent = allUsers.length;
+
+      const totalPts = allUsers.reduce((sum, u) => sum + Number(u.points || 0), 0);
+      statTotalPoints.textContent = `${totalPts.toLocaleString()} pts in circulation`;
+
+      let pendingCount = 0, pendingInr = 0;
+      let approvedCount = 0, approvedInr = 0;
+      let rejectedCount = 0;
+
+      allWithdrawals.forEach((w) => {
+        const amt = Number(w.amount || 0);
+        if (w.status === 'pending') {
+          pendingCount++;
+          pendingInr += amt;
+        } else if (w.status === 'approved') {
+          approvedCount++;
+          approvedInr += amt;
+        } else if (w.status === 'rejected') {
+          rejectedCount++;
+        }
+      });
+
+      statPendingCount.textContent = pendingCount;
+      statPendingInr.textContent = `₹${pendingInr} pending`;
+      statApprovedCount.textContent = approvedCount;
+      statApprovedInr.textContent = `₹${approvedInr} paid out`;
+      statRejectedCount.textContent = rejectedCount;
+    }
+
+    // ================================================================
+    // 8. RENDER WITHDRAWALS
+    // ================================================================
+    function renderWithdrawals() {
+      const filtered = allWithdrawals.filter((w) => {
+        if (withdrawFilter !== 'all' && w.status !== withdrawFilter) return false;
+        if (withdrawSearch) {
+          const u = userMap[w.uid] || {};
+          const hay = `${w.uid} ${w.method} ${w.methodLabel} ${w.upi} ${w.upiID} ${w.redeemContact} ${w.redeemCode} ${u.email} ${u.name} ${w.amount}`.toLowerCase();
+          if (!hay.includes(withdrawSearch.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        withdrawalsList.innerHTML = `<div class="empty-state">No withdrawal requests found.</div>`;
+        return;
+      }
+
+      withdrawalsList.innerHTML = filtered.map((w) => {
+        const u = userMap[w.uid] || {};
+        const status = w.status || 'pending';
+        const pillClass = status === 'approved' ? 'pill-approved' : status === 'rejected' ? 'pill-rejected' : 'pill-pending';
+        const methodLabel = w.methodLabel || w.method || 'UPI';
+        const target = w.method === 'redeem' ? `Redeem Contact: <strong>${escapeHtml(w.redeemContact || u.email || 'N/A')}</strong>` :
+          `UPI ID: <strong>${escapeHtml(w.upi || w.upiID || 'N/A')}</strong>`;
+
+        return `
+          <div class="item-card" data-req-id="${w.id}">
+            <div class="item-info">
+              <div class="item-title">
+                ₹${w.amount} (${w.points || '—'} pts)
+                <span class="pill ${pillClass}">${status}</span>
+                <span class="pill pill-method">${escapeHtml(methodLabel)}</span>
+              </div>
+              <div class="item-meta">
+                User: <strong>${escapeHtml(u.name || 'Unknown')}</strong> (${escapeHtml(u.email || 'No email')})<br>
+                UID: <strong>${escapeHtml(w.uid)}</strong> • ${target}<br>
+                Requested: ${formatDate(w.requestedAt)}
+                ${w.redeemCode ? `<br>Redeem Code Issued: <span class="redeem-code-badge">${escapeHtml(w.redeemCode)}</span>` : ''}
+                ${w.txnRef ? `<br>Ref/Txn: <strong>${escapeHtml(w.txnRef)}</strong>` : ''}
+              </div>
+            </div>
+            <div class="item-actions">
+              ${status === 'pending' ? `
+                <button class="btn btn-green" data-action="approve" data-id="${w.id}">✅ Approve & Pay</button>
+                <button class="btn btn-red" data-action="reject" data-id="${w.id}">❌ Reject & Refund</button>
+              ` : ''}
+              <button class="btn btn-outline" data-action="delete" data-id="${w.id}">🗑 Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filter chips
+    withdrawFilterChips.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        withdrawFilterChips.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        withdrawFilter = chip.dataset.filter;
+        renderWithdrawals();
+      });
+    });
+
+    withdrawSearchInput.addEventListener('input', (e) => {
+      withdrawSearch = e.target.value.trim();
+      renderWithdrawals();
+    });
+
+    // Withdrawal Action Clicks (Event Delegation)
+    withdrawalsList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const reqId = btn.dataset.id;
+      const req = allWithdrawals.find(w => w.id === reqId);
+      if (!req) return;
+
+      if (action === 'approve') {
+        let redeemCode = '';
+        let txnRef = '';
+
+        if (req.method === 'redeem') {
+          redeemCode = prompt("Enter Google Play / GPay Redeem Code to issue to user:") || '';
+          if (!redeemCode.trim()) {
+            return showToast("⚠️ Redeem Code is required to approve this request.");
+          }
+          redeemCode = redeemCode.trim();
+        } else {
+          txnRef = prompt("Enter Payment Reference / UTR Number (optional):") || '';
+          txnRef = txnRef.trim();
+        }
+
+        btn.disabled = true;
+        try {
+          await updateDoc(doc(db, "withdrawalRequests", reqId), {
+            status: "approved",
+            redeemCode: redeemCode || null,
+            txnRef: txnRef || null,
+            processedAt: serverTimestamp()
+          });
+          showToast(`✅ Approved ₹${req.amount} (${req.methodLabel || req.method})`);
+          await loadAllData();
+        } catch (err) {
+          console.error("Approve error:", err);
+          showToast("⚠️ Could not approve request.");
+          btn.disabled = false;
+        }
+      } else if (action === 'reject') {
+        if (!confirm(`Reject request and refund ${req.points || req.amount} points to user?`)) return;
+        btn.disabled = true;
+
+        try {
+          const reqRef = doc(db, "withdrawalRequests", reqId);
+          const userRef = doc(db, "users", req.uid);
+          const refundPoints = Number(req.points || req.amount || 0);
+
+          await runTransaction(db, async (transaction) => {
+            const reqSnap = await transaction.get(reqRef);
+            const userSnap = await transaction.get(userRef);
+            if (!reqSnap.exists()) throw new Error("Request missing");
+            if (reqSnap.data().status !== "pending") throw new Error("Already processed");
+
+            transaction.update(reqRef, {
+              status: "rejected",
+              processedAt: serverTimestamp()
+            });
+
+            if (userSnap.exists() && refundPoints > 0) {
+              const uData = userSnap.data();
+              transaction.update(userRef, {
+                points: Number(uData.points || 0) + refundPoints
+              });
+            }
+          });
+
+          showToast(`❌ Rejected & refunded ${refundPoints} pts to user.`);
+          await loadAllData();
+        } catch (err) {
+          console.error("Reject error:", err);
+          showToast("⚠️ Could not reject request.");
+          btn.disabled = false;
+        }
+      } else if (action === 'delete') {
+        if (!confirm("Permanently delete this withdrawal record?")) return;
+        try {
+          await deleteDoc(doc(db, "withdrawalRequests", reqId));
+          showToast("🗑 Record deleted.");
+          await loadAllData();
+        } catch (err) {
+          showToast("⚠️ Delete failed.");
+        }
+      }
+    });
+
+    // ================================================================
+    // 9. RENDER USERS
+    // ================================================================
+    function renderUsers() {
+      const filtered = allUsers.filter((u) => {
+        if (!userSearch) return true;
+        const hay = `${u.name} ${u.email} ${u.id} ${u.myReferralCode} ${u.referredBy}`.toLowerCase();
+        return hay.includes(userSearch.toLowerCase());
+      });
+
+      if (filtered.length === 0) {
+        usersList.innerHTML = `<div class="empty-state">No users found.</div>`;
+        return;
+      }
+
+      usersList.innerHTML = filtered.map((u) => `
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-title">
+              ${escapeHtml(u.name || 'Spinzo Player')}
+              <span class="pill pill-method">${Number(u.points || 0).toLocaleString()} pts</span>
+            </div>
+            <div class="item-meta">
+              Email: <strong>${escapeHtml(u.email || '—')}</strong> • UID: <strong>${escapeHtml(u.id)}</strong><br>
+              Spins: <strong>${Number(u.spinCount || 0)}</strong> • Total Earned: <strong>${Number(u.totalEarn || 0)}</strong> •
+              My Code: <strong>${escapeHtml(u.myReferralCode || '—')}</strong> • Referred By: <strong>${escapeHtml(u.referredBy || 'None')}</strong><br>
+              UPI: <strong>${escapeHtml(u.upiID || '—')}</strong>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-green" data-user-action="addPoints" data-uid="${u.id}" data-amount="100">+100 pts</button>
+            <button class="btn btn-gold" style="width:auto;margin:0;" data-user-action="customPoints" data-uid="${u.id}">Adjust Pts</button>
+            <button class="btn btn-purple" data-user-action="resetSpins" data-uid="${u.id}">Reset Spins</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    userSearchInput.addEventListener('input', (e) => {
+      userSearch = e.target.value.trim();
+      renderUsers();
+    });
+
+    usersList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-user-action]');
+      if (!btn) return;
+
+      const uid = btn.dataset.uid;
+      const action = btn.dataset.userAction;
+      const userRef = doc(db, "users", uid);
+
+      try {
+        if (action === 'addPoints') {
+          const amt = Number(btn.dataset.amount || 100);
+          await updateDoc(userRef, {
+            points: increment(amt),
+            totalEarn: increment(amt),
+            totalEarning: increment(amt)
+          });
+          showToast(`✅ Added +${amt} pts to user.`);
+          await loadAllData();
+        } else if (action === 'customPoints') {
+          const input = prompt("Enter points to ADD (use negative number to deduct, e.g. -50):");
+          if (input === null) return;
+          const delta = parseInt(input, 10);
+          if (!Number.isFinite(delta) || delta === 0) return showToast("⚠️ Invalid number.");
+          const u = userMap[uid];
+          const newPts = Math.max(0, Number(u?.points || 0) + delta);
+          await updateDoc(userRef, { points: newPts });
+          showToast(`✅ User points updated to ${newPts}.`);
+          await loadAllData();
+        } else if (action === 'resetSpins') {
+          if (!confirm("Reset spinCount to 0 for this user?")) return;
+          await updateDoc(userRef, { spinCount: 0 });
+          showToast("✅ Spin count reset to 0.");
+          await loadAllData();
+        }
+      } catch (err) {
+        console.error("User update error:", err);
+        showToast("⚠️ Could not update user.");
+      }
+    });
+
+    // ================================================================
+    // 10. RENDER REFERRALS
+    // ================================================================
+    function renderReferrals() {
+      if (allReferrals.length === 0) {
+        referralsList.innerHTML = `<div class="empty-state">No referral codes found.</div>`;
+        return;
+      }
+
+      referralsList.innerHTML = allReferrals.map((r) => {
+        const u = userMap[r.uid] || {};
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-title">
+                <span class="redeem-code-badge">${escapeHtml(r.code)}</span>
+                <span class="pill pill-method">Referral Code</span>
+              </div>
+              <div class="item-meta">
+                Owner UID: <strong>${escapeHtml(r.uid)}</strong> •
+                Owner: <strong>${escapeHtml(u.name || 'Unknown')}</strong> (${escapeHtml(u.email || '—')})
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ================================================================
+    // 11. TABS SWITCHING
+    // ================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
